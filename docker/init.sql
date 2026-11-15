@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     h1b_likely BOOLEAN,
     h1b_notes TEXT,
     status VARCHAR(50) DEFAULT 'new',     -- new | reviewed | applying | applied | rejected | interview | offer
+    applied_at TIMESTAMP WITH TIME ZONE,
     resume_file TEXT,
     cover_letter_file TEXT,
     email_file TEXT,
@@ -82,6 +83,12 @@ CREATE INDEX IF NOT EXISTS idx_pipeline_logs_timestamp ON pipeline_logs(timestam
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS cover_letter_latex TEXT;
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS company_address TEXT;
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS hiring_manager TEXT;
+
+-- Migration: applied_at timestamp (safe to run on existing DB)
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS applied_at TIMESTAMP WITH TIME ZONE;
+-- Backfill: jobs already marked "applied" before this column existed have no
+-- applied_at — their updated_at is the closest approximation.
+UPDATE jobs SET applied_at = updated_at WHERE status = 'applied' AND applied_at IS NULL;
 
 -- ============================================================
 -- Auto-update updated_at trigger

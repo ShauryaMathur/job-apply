@@ -56,6 +56,7 @@ class JobOut(JobBase):
     h1b_likely: Optional[bool] = None
     h1b_notes: Optional[str] = None
     status: str = "new"
+    applied_at: Optional[datetime] = None
     resume_file: Optional[str] = None
     cover_letter_file: Optional[str] = None
     email_file: Optional[str] = None

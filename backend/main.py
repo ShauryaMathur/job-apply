@@ -82,6 +82,19 @@ async def lifespan(app: FastAPI):
             await conn.execute(text(
                 "ALTER TABLE jobs ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP WITH TIME ZONE"
             ))
+            await conn.execute(text(
+                "ALTER TABLE jobs ADD COLUMN IF NOT EXISTS applied_at TIMESTAMP WITH TIME ZONE"
+            ))
+            # Backfill: jobs already marked "applied" before this column existed
+            # have no applied_at — their updated_at is the closest approximation.
+            # Trigger is disabled for this statement only, so the backfill itself
+            # doesn't bump updated_at via the update_jobs_updated_at trigger.
+            await conn.execute(text("ALTER TABLE jobs DISABLE TRIGGER update_jobs_updated_at"))
+            await conn.execute(text(
+                "UPDATE jobs SET applied_at = updated_at "
+                "WHERE status = 'applied' AND applied_at IS NULL"
+            ))
+            await conn.execute(text("ALTER TABLE jobs ENABLE TRIGGER update_jobs_updated_at"))
         logger.info("database_migration_ok")
     except Exception as e:
         logger.warning("db_create_tables_failed", error=str(e))

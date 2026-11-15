@@ -55,6 +55,7 @@ class Job(Base):
         default="new",
         index=True,
     )  # new | reviewed | applying | applied | rejected | interview
+    applied_at = Column(DateTime(timezone=True), nullable=True)
 
     # Generated documents
     resume_file = Column(Text)

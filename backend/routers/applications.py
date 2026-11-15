@@ -3,6 +3,7 @@ Applications router - manage application lifecycle and status transitions.
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import List, Optional
 
 import structlog
@@ -51,6 +52,8 @@ async def update_status(
             detail=f"Invalid status '{status}'. Must be one of: {VALID_STATUSES}",
         )
 
+    if status == "applied" and job.status != "applied":
+        job.applied_at = datetime.now(timezone.utc)
     job.status = status
     if notes:
         job.notes = notes

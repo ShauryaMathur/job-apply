@@ -23,6 +23,7 @@ export interface Job {
   h1b_likely: boolean | null;
   h1b_notes: string | null;
   status: string;
+  applied_at: string | null;
   resume_file: string | null;
   cover_letter_file: string | null;
   email_file: string | null;

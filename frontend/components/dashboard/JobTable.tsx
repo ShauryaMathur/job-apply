@@ -478,6 +478,11 @@ export function JobTable({ jobs, loading, onJobUpdated, onJobDeleted }: JobTable
                         ))}
                       </SelectContent>
                     </Select>
+                    {job.applied_at && (
+                      <div className="text-[10px] text-muted-foreground mt-0.5" title={new Date(job.applied_at).toLocaleString()}>
+                        Applied {new Date(job.applied_at).toLocaleDateString()}
+                      </div>
+                    )}
                   </td>
 
                   {/* Per-document generate / download */}

@@ -4,6 +4,7 @@ Jobs router - CRUD endpoints for job listings.
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Optional
 from uuid import UUID
@@ -139,6 +140,9 @@ async def update_job(
     update_data = payload.model_dump(exclude_unset=True)
     if not update_data:
         raise HTTPException(status_code=400, detail="No fields to update")
+
+    if update_data.get("status") == "applied" and job.status != "applied":
+        job.applied_at = datetime.now(timezone.utc)
 
     for field, value in update_data.items():
         setattr(job, field, value)
