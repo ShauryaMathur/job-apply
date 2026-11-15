@@ -8,8 +8,45 @@
  */
 
 import type { ReactNode } from "react";
-import Editor from "@monaco-editor/react";
+import Editor, { type BeforeMount } from "@monaco-editor/react";
 import { Loader2, AlertCircle } from "lucide-react";
+
+/**
+ * Monaco has no built-in "latex" language, so it silently falls back to
+ * plain text and doesn't know "%" is the comment character — that's why
+ * Cmd+/ (already bound to editor.action.commentLine, same as VS Code) did
+ * nothing. Registering a minimal language config here is enough to make
+ * that existing shortcut toggle "%" comments on the current/selected lines.
+ */
+const registerLatexLanguage: BeforeMount = (monaco) => {
+  if (monaco.languages.getLanguages().some((lang: { id: string }) => lang.id === "latex")) return;
+
+  monaco.languages.register({ id: "latex" });
+  monaco.languages.setLanguageConfiguration("latex", {
+    comments: { lineComment: "%" },
+    brackets: [
+      ["{", "}"],
+      ["[", "]"],
+      ["(", ")"],
+    ],
+    autoClosingPairs: [
+      { open: "{", close: "}" },
+      { open: "[", close: "]" },
+      { open: "(", close: ")" },
+      { open: "$", close: "$" },
+    ],
+  });
+  monaco.languages.setMonarchTokensProvider("latex", {
+    tokenizer: {
+      root: [
+        [/%.*$/, "comment"],
+        [/\\[a-zA-Z]+/, "keyword"],
+        [/[{}]/, "delimiter.bracket"],
+        [/\$[^$]*\$/, "string"],
+      ],
+    },
+  });
+};
 
 const MONACO_OPTIONS = {
   fontSize: 12,
@@ -64,6 +101,7 @@ export function LatexEditorPane({
             value={latex}
             theme="vs-dark"
             onChange={(val) => onChange(val ?? "")}
+            beforeMount={registerLatexLanguage}
             loading={<div className="flex-1 flex items-center justify-center text-muted-foreground text-xs">Loading editor…</div>}
             options={MONACO_OPTIONS}
           />
